@@ -2339,8 +2339,8 @@ github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec h1:zPeX8Mzujc
 github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec/go.mod h1:iaGNhvYNm/UeLa6QYGgkhPRaub+paEfIUk+jzvE3dCA=
 github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd h1:t5n8dDcgUi7t36Qwxm19K4H2vyOLJfY6MHxTbOvK1z8=
 github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd/go.mod h1:du6tys2Q6X2pRQ3JbCziWiy7Y7KrOcl4CSb9uiGsVxA=
-github.com/streamingfast/firehose-core v1.21.3-0.20261127062022-df26afebff1d h1:I0pp/Tjb4gqWQZGYRXcdtiNeR1tj/qc8IvrmLhKK1XE=
-github.com/streamingfast/firehose-core v1.21.3-0.20261127062022-df26afebff1d/go.mod h1:8ki86pAgY4uJitZFYGMk8l1rwRZ5M8kVuXyjB7/JUKU=
+github.com/streamingfast/firehose-core v1.21.3-0.20261203170044-32f5ca1d344d h1:Ram14s3r+u6eqvOLJDsKC5Cj9Tka4h0xzuie8dAedcM=
+github.com/streamingfast/firehose-core v1.21.3-0.20261203170044-32f5ca1d344d/go.mod h1:gIrE6cHVbnie5QKrfOapuASnqZGTqyMltxqZm4YHBt8=
 github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f h1:aTXlR3l5Z+aIPxVxOHCceVam4gPzszk7qOdl6il9Wp8=
 github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f/go.mod h1:+ala1ZHyPZy6QZwTw3k7V6tHQ2bXFKP8wIldp2SUJ9Y=
 github.com/streamingfast/firehose-networks v0.3.1 h1:zPpbRLhNtxAgdo5dPADwlQLirg0v5HWBcBcQEZWLYxQ=
@@ -2350,8 +2350,8 @@ github.com/streamingfast/google-cloud-go v0.0.0-20241202194114-f77ff78d4f66/go.m
 github.com/streamingfast/logging v0.0.0-20210811175431-f3b44b61606a/go.mod h1:4GdqELhZOXj4xwc4IaBmzofzdErGynnaSzuzxy0ZIBo=
 github.com/streamingfast/logging v0.0.0-20220304183711-ddba33d79e27/go.mod h1:4GdqELhZOXj4xwc4IaBmzofzdErGynnaSzuzxy0ZIBo=
 github.com/streamingfast/logging v0.0.0-20220304214715-bc750a74b424/go.mod h1:VlduQ80JcGJSargkRU4Sg9Xo63wZD/l8A5NC/Uo1/uU=
-github.com/streamingfast/logging v1.2.3-0.20260810132752-360563ac68a9 h1:jXrqOWJxvkBLbla/If5rH+ErTloez7lXqH4clRM5N60=
-github.com/streamingfast/logging v1.2.3-0.20260810132752-360563ac68a9/go.mod h1:fJ5nP7ZSMB4MQQ6RM7cF+LiSQ43b5cVletcSUNL8z2M=
+github.com/streamingfast/logging v1.2.3-0.20261202181848-2b60449caee0 h1:d7PTxlCShYy/LkGx+o+2vKp2fjgNPdw9vTvyDyDWgf4=
+github.com/streamingfast/logging v1.2.3-0.20261202181848-2b60449caee0/go.mod h1:aQMYrGkbSJzY9QD6j9qqWEN60ZDnC6wZWDHnCjdbcCU=
 github.com/streamingfast/opaque v0.0.0-20210811180740-0c01d37ea308 h1:xlWSfi1BoPfsHtPb0VEHGUcAdBF208LUiFCwfaVPfLA=
 github.com/streamingfast/opaque v0.0.0-20210811180740-0c01d37ea308/go.mod h1:K1p8Bj/wG34KJvYzPUqtzpndffmpkrVY11u2hkyxCWQ=
 github.com/streamingfast/overseer v0.2.1-0.20260917150444-9ebead8ffdef h1:yumLI3jRzwvQRzhEMtE4fe4Kzdx+2EcnIevmnbAwS6o=
@@ -2368,8 +2368,8 @@ github.com/streamingfast/shutter v1.5.0 h1:NpzDYzj0HVpSiDJVO/FFSL6QIK/YKOxY0gJAt
 github.com/streamingfast/shutter v1.5.0/go.mod h1:B/T6efqdeMGbGwjzPS1ToXzYZI4kDzI5/u4I+7qbjY8=
 github.com/streamingfast/snapshotter v0.0.0-20230316190750-5bcadfde44d0 h1:Y15G1Z4fpEdm2b+/70owI7TLuXadlqBtGM7rk4Hxrzk=
 github.com/streamingfast/snapshotter v0.0.0-20230316190750-5bcadfde44d0/go.mod h1:/Rnz2TJvaShjUct0scZ9kKV2Jr9/+KBAoWy4UMYxgv4=
-github.com/streamingfast/substreams v1.27.1-0.20261127061307-9f0fc90baee7 h1:pEVO23JRvJ/hY+kv9xaetnc1npQw9K3QqpXpZGGfDOs=
-github.com/streamingfast/substreams v1.27.1-0.20261127061307-9f0fc90baee7/go.mod h1:2+WgfrxcmKDS5K9cBvIdCtvXF5iys+4Hzinuc9oTx/w=
+github.com/streamingfast/substreams v1.27.1-0.20261203142727-b2209d9c465f h1:Rh5DfcwqSShPTQGPqUlXZ2n/i909PFoa/DydPp33viw=
+github.com/streamingfast/substreams v1.27.1-0.20261203142727-b2209d9c465f/go.mod h1:HXckUjuBASr84qQyH/JX14MXL02Rsw3XLLt46s7VX6E=
 github.com/streamingfast/validator v0.0.0-20231124184318-71ec8080e4ae h1:XRNPwqkhmsDRKmncN4oCxiTu3LpFswmVDOTmZdoKQkg=
 github.com/streamingfast/validator v0.0.0-20231124184318-71ec8080e4ae/go.mod h1:9btia9gJR6TKKdauYb5MyDAG/D2ye/NDXLHnyyD6mVc=
 github.com/streamingfast/wazero v0.0.0-20241202185309-91287c3640ed h1:LU6/c376zP1cMAo9L6rFLyjo0W7RU+hIh7BegH8Zo5M=
