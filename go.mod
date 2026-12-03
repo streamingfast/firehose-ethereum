@@ -23,12 +23,12 @@ require (
 	github.com/streamingfast/dstore v0.2.4-0.20261113162957-b1a065e7db73
 	github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec
 	github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd
-	github.com/streamingfast/firehose-core v1.21.3-0.20261127062022-df26afebff1d
+	github.com/streamingfast/firehose-core v1.21.3-0.20261203170044-32f5ca1d344d
 	github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f
-	github.com/streamingfast/logging v1.2.3-0.20260810132752-360563ac68a9
+	github.com/streamingfast/logging v1.2.3-0.20261202181848-2b60449caee0
 	github.com/streamingfast/pbgo v0.0.6-0.20261112164158-3dc8cc15e275
 	github.com/streamingfast/shutter v1.5.0
-	github.com/streamingfast/substreams v1.27.1-0.20261127061307-9f0fc90baee7
+	github.com/streamingfast/substreams v1.27.1-0.20261203142727-b2209d9c465f
 	github.com/stretchr/testify v1.12.1
 	github.com/test-go/testify v1.1.4
 	github.com/tidwall/gjson v1.20.1

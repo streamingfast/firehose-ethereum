@@ -10,9 +10,11 @@ for instructions to keep up to date.
 
 - Poller: the block fetchers of `fireeth tools poller` (`optimism`, `arb-one`, `generic-evm`, `firehose-tracer-api`) now report the chain head block number to the block poller. With a firehose-core that includes streamingfast/firehose-core#351, the poller warns `start block is above the chain head block, the poller waits until the chain reaches it` on startup instead of waiting silently.
 
+- Substreams: add `delete_key` and `delete_keys` store host functions so modules can delete exact store keys without the full-store scan of `delete_prefix` ([substreams#1085](https://github.com/streamingfast/substreams/pull/1085)). Deploy tier1, and any remote squasher, no later than tier2: an older tier1 merging a partial file from a newer tier2 keeps keys it should have deleted.
+
 ### Changed
 
-- Bump `firehose-core` to `df26afe` (`develop`), `substreams` to `9f0fc90` and `dgrpc` to `085339f` to fix long-lived streams that die silently behind load balancers and NATs:
+- Bump `firehose-core` to `32f5ca1` (`develop`), `substreams` to `b2209d9` and `dgrpc` to `085339f` to fix long-lived streams that die silently behind load balancers and NATs:
   - Substreams tier1 linear/live streams now send an idle progress heartbeat (every 20s for the first minute, 30s until 5 minutes, then every minute, or `progress_messages_interval_ms` when the client sets it). Final-blocks-only Ethereum streams used to send nothing for ~6.4 minutes between finality bursts, and client-side NATs dropped them silently.
   - Substreams tier1 and tier2 servers now send HTTP/2 PINGs (30s read-idle, 15s ack timeout) on both TLS and plaintext listeners. There is no runtime switch to turn them off. Watch for `timeout waiting for PING response` in the logs.
   - HTTP/2 server settings are no longer ignored on TLS listeners. Effective stream limits are unchanged (250 on TLS, 1000 on h2c).
