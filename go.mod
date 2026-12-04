@@ -23,7 +23,7 @@ require (
 	github.com/streamingfast/dstore v0.2.4-0.20261113162957-b1a065e7db73
 	github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec
 	github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd
-	github.com/streamingfast/firehose-core v1.22.0
+	github.com/streamingfast/firehose-core v1.22.1
 	github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f
 	github.com/streamingfast/logging v1.2.3-0.20261202181848-2b60449caee0
 	github.com/streamingfast/pbgo v0.0.6-0.20261112164158-3dc8cc15e275
@@ -218,7 +218,8 @@ require (
 	github.com/streamingfast/dummy-blockchain v1.7.10 // indirect
 	github.com/streamingfast/firehose-networks v0.3.1 // indirect
 	github.com/streamingfast/opaque v0.0.0-20210811180740-0c01d37ea308 // indirect
-	github.com/streamingfast/payment-gateway v0.0.0-20261120190507-14c5cb44d868 // indirect
+	github.com/streamingfast/payment-gateway v0.0.0-20261204205226-d4f189d4ab47 // indirect
+	github.com/streamingfast/protox v0.1.0 // indirect
 	github.com/streamingfast/sf-tracing v0.0.0-20260716142341-6172a527bdd6 // indirect
 	github.com/streamingfast/snapshotter v0.0.0-20230316190750-5bcadfde44d0 // indirect
 	github.com/streamingfast/validator v0.0.0-20231124184318-71ec8080e4ae // indirect
