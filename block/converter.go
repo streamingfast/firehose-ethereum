@@ -15,7 +15,8 @@ import (
 )
 
 func RpcToEthBlock(in *rpc.Block, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, logger *zap.Logger) (*pbeth.Block, map[string]bool) {
-	trx, hashesWithoutTo := toFirehoseTraces(in.Transactions, receipts, logs, logger)
+	isMorph := in.NextL1MsgIndex != nil
+	trx, hashesWithoutTo := toFirehoseTraces(in.Transactions, receipts, logs, isMorph, logger)
 
 	var blobGasUsed *uint64
 	if in.BlobGasUsed != nil {
@@ -53,6 +54,12 @@ func RpcToEthBlock(in *rpc.Block, receipts map[string]*rpc.TransactionReceipt, l
 	var blockAccessListHash []byte
 	if in.BlockAccessListHash != nil {
 		blockAccessListHash = (*in.BlockAccessListHash).Bytes()
+	}
+
+	var morphNextL1MsgIndex *uint64
+	if in.NextL1MsgIndex != nil {
+		asUint := uint64(*in.NextL1MsgIndex)
+		morphNextL1MsgIndex = &asUint
 	}
 
 	totalDiff := BigIntFromEthUint256(in.TotalDifficulty)
@@ -95,6 +102,7 @@ func RpcToEthBlock(in *rpc.Block, receipts map[string]*rpc.TransactionReceipt, l
 			ParentBeaconRoot:    parentBeaconRoot,
 			RequestsHash:        requestsHash,
 			SlotNumber:          slotNumber,
+			MorphNextL1MsgIndex: morphNextL1MsgIndex,
 			BlockAccessListHash: blockAccessListHash,
 			TxDependency:        nil, // not available
 		},
@@ -181,8 +189,10 @@ func (c *counter) next() uint64 {
 	return prev
 }
 
-func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, receipt *rpc.TransactionReceipt, logs []eth.Log) *pbeth.TransactionTrace {
+func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, receipt *rpc.TransactionReceipt, logs []eth.Log, isMorph bool) *pbeth.TransactionTrace {
 	var out *pbeth.TransactionTrace
+
+	isMorph = isMorph || transaction.QueueIndex != nil || transaction.FeeTokenID != nil
 
 	out = &pbeth.TransactionTrace{
 		Hash:         transaction.Hash.Bytes(),
@@ -217,8 +227,22 @@ func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, 
 		out.SetCodeAuthorizations = toSetCodeAuthorizations(transaction.AuthorizationList)
 	}
 
+	rawType := uint64(transaction.Type)
+	if receipt != nil {
+		rawType = uint64(receipt.Type)
+	}
+	txType := resolveFirehoseTxType(rawType, isMorph)
+
+	if txType == pbeth.TransactionTrace_TRX_TYPE_MORPH {
+		out.MorphTrxInput = toMorphTrxInput(transaction)
+	} else if txType == pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE && transaction.QueueIndex != nil {
+		out.MorphL1MessageTrxInput = &pbeth.MorphL1MessageTrxInput{
+			QueueIndex: uint64(*transaction.QueueIndex),
+		}
+	}
+
 	var fhReceipt *pbeth.TransactionReceipt
-	fhReceipt = toFirehoseReceipts(receipt, ordinal, logs) // each log will increment the ordinal by 1
+	fhReceipt = toFirehoseReceipts(receipt, ordinal, logs, isMorph, txType) // each log will increment the ordinal by 1
 	out.Receipt = fhReceipt
 
 	if receipt != nil {
@@ -226,17 +250,56 @@ func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, 
 			out.Status = toFirehoseReceiptStatus(uint64(*receipt.Status))
 		}
 		out.BlobGas = receiptBlobGasUsed(receipt)
-		out.Type = pbeth.TransactionTrace_Type(receipt.Type)
-		// Polygon 127 is state sync
-		if out.Type == 127 {
-			out.Type = pbeth.TransactionTrace_TRX_TYPE_POLYGON_STATE_SYNC
-		}
+		out.Type = txType
 
 		out.GasUsed = uint64(receipt.GasUsed)
 	}
 	out.EndOrdinal = ordinal.next()
 
 	return out
+}
+
+func resolveFirehoseTxType(rawType uint64, isMorph bool) pbeth.TransactionTrace_Type {
+	if isMorph {
+		switch rawType {
+		case 0x7e:
+			return pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE
+		case 0x7f:
+			return pbeth.TransactionTrace_TRX_TYPE_MORPH
+		}
+	}
+	out := pbeth.TransactionTrace_Type(rawType)
+	// Polygon 127 (0x7f) is state sync
+	if out == 127 {
+		return pbeth.TransactionTrace_TRX_TYPE_POLYGON_STATE_SYNC
+	}
+	return out
+}
+
+func toMorphTrxInput(transaction *rpc.Transaction) *pbeth.MorphTrxInput {
+	var version uint32
+	if transaction.Version != nil {
+		version = uint32(*transaction.Version)
+	}
+	var feeTokenID uint32
+	if transaction.FeeTokenID != nil {
+		feeTokenID = uint32(*transaction.FeeTokenID)
+	}
+	var reference []byte
+	if transaction.Reference != nil {
+		reference = (*transaction.Reference).Bytes()
+	}
+	var memo []byte
+	if len(transaction.Memo) > 0 {
+		memo = transaction.Memo.Bytes()
+	}
+	return &pbeth.MorphTrxInput{
+		Version:    version,
+		FeeTokenId: feeTokenID,
+		FeeLimit:   nonZeroBigIntFromEthUint256(transaction.FeeLimit),
+		Reference:  reference,
+		Memo:       memo,
+	}
 }
 
 func toFirehoseReceiptStatus(in uint64) pbeth.TransactionTraceStatus {
@@ -250,7 +313,7 @@ func toFirehoseReceiptStatus(in uint64) pbeth.TransactionTraceStatus {
 	}
 }
 
-func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, logger *zap.Logger) (traces []*pbeth.TransactionTrace, hashesWithoutTo map[string]bool) {
+func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, isMorph bool, logger *zap.Logger) (traces []*pbeth.TransactionTrace, hashesWithoutTo map[string]bool) {
 	ordinal := &counter{}
 
 	transactions, _ := in.Receipts() //todo: this is confusing, Why is it not called Transactions?
@@ -267,7 +330,7 @@ func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.Transa
 		}
 
 		receipt := receipts[transactions[i].Hash.Pretty()]
-		pbTrace := convertTrx(&transactions[i], toBytes, ordinal, receipt, logs[txHash])
+		pbTrace := convertTrx(&transactions[i], toBytes, ordinal, receipt, logs[txHash], isMorph)
 		if !loggedUnknownReceiptStatus && pbTrace.Status == pbeth.TransactionTraceStatus_UNKNOWN {
 			logger.Warn("receipt status is nil, firehose transaction status will be 'Unknown' (if this is pre-byzantium, you should try using an Erigon endpoint to get the status)", zap.String("tx_hash", hex.EncodeToString(pbTrace.Hash)))
 			loggedUnknownReceiptStatus = true
@@ -278,7 +341,7 @@ func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.Transa
 	return out, hashesWithoutTo
 }
 
-func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs []eth.Log) *pbeth.TransactionReceipt {
+func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs []eth.Log, isMorph bool, txType pbeth.TransactionTrace_Type) *pbeth.TransactionReceipt {
 	if receipt == nil {
 		return &pbeth.TransactionReceipt{
 			Logs: ethLogtoFirehoseLogs(logs, ordinal),
@@ -301,8 +364,25 @@ func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs 
 	if receipt.BlobGasPrice != nil {
 		out.BlobGasPrice = BigIntFromEthUint256(receipt.BlobGasPrice)
 	}
+	if isMorph && txType != pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE {
+		out.MorphTrxOutput = toMorphTrxOutput(receipt)
+	}
 
 	return out
+}
+
+func toMorphTrxOutput(receipt *rpc.TransactionReceipt) *pbeth.MorphTrxOutput {
+	l1Fee := nonZeroBigIntFromEthUint256(receipt.L1Fee)
+	feeRate := nonZeroBigIntFromEthUint256(receipt.FeeRate)
+	tokenScale := nonZeroBigIntFromEthUint256(receipt.TokenScale)
+	if l1Fee == nil && feeRate == nil && tokenScale == nil {
+		return nil
+	}
+	return &pbeth.MorphTrxOutput{
+		L1Fee:      l1Fee,
+		FeeRate:    feeRate,
+		TokenScale: tokenScale,
+	}
 }
 
 // receiptBlobGasUsed returns the receipt's 'blobGasUsed' for blob transactions (type 3) and
@@ -342,6 +422,17 @@ func toFirehoseLogs(logs []*rpc.LogEntry, ordinal *counter) []*pbeth.Log {
 			Ordinal:    ordinal.next(),
 			Index:      uint32(log.LogIndex),
 		}
+	}
+	return out
+}
+
+func nonZeroBigIntFromEthUint256(in *eth.Uint256) *pbeth.BigInt {
+	if in == nil {
+		return nil
+	}
+	out := BigIntFromEthUint256(in)
+	if len(out.Bytes) == 0 {
+		return nil
 	}
 	return out
 }
