@@ -2339,8 +2339,8 @@ github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec h1:zPeX8Mzujc
 github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec/go.mod h1:iaGNhvYNm/UeLa6QYGgkhPRaub+paEfIUk+jzvE3dCA=
 github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd h1:t5n8dDcgUi7t36Qwxm19K4H2vyOLJfY6MHxTbOvK1z8=
 github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd/go.mod h1:du6tys2Q6X2pRQ3JbCziWiy7Y7KrOcl4CSb9uiGsVxA=
-github.com/streamingfast/firehose-core v1.22.0 h1:8JoUAdhzcrKGK8+QVM7HXSCUr+aLWrl8iV/i60GUtvo=
-github.com/streamingfast/firehose-core v1.22.0/go.mod h1:oAUMUf4GkXv7/GDTC27VdhAyMAhNAZMMRC9MWINt6p8=
+github.com/streamingfast/firehose-core v1.22.1 h1:m4GZhHmQr7bjKBakjJSkKj96gTm9FhmfNonYUZzvLZ4=
+github.com/streamingfast/firehose-core v1.22.1/go.mod h1:lQe7yvoQXAFc7+FUMoF6D+2BccZg6+5FZMLXVaj4x7g=
 github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f h1:aTXlR3l5Z+aIPxVxOHCceVam4gPzszk7qOdl6il9Wp8=
 github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f/go.mod h1:+ala1ZHyPZy6QZwTw3k7V6tHQ2bXFKP8wIldp2SUJ9Y=
 github.com/streamingfast/firehose-networks v0.3.1 h1:zPpbRLhNtxAgdo5dPADwlQLirg0v5HWBcBcQEZWLYxQ=
@@ -2356,12 +2356,14 @@ github.com/streamingfast/opaque v0.0.0-20210811180740-0c01d37ea308 h1:xlWSfi1BoP
 github.com/streamingfast/opaque v0.0.0-20210811180740-0c01d37ea308/go.mod h1:K1p8Bj/wG34KJvYzPUqtzpndffmpkrVY11u2hkyxCWQ=
 github.com/streamingfast/overseer v0.2.1-0.20260917150444-9ebead8ffdef h1:yumLI3jRzwvQRzhEMtE4fe4Kzdx+2EcnIevmnbAwS6o=
 github.com/streamingfast/overseer v0.2.1-0.20260917150444-9ebead8ffdef/go.mod h1:cq8CvbZ3ioFmGrHokSAJalS0lC+pVXLKhITScItUGXY=
-github.com/streamingfast/payment-gateway v0.0.0-20261120190507-14c5cb44d868 h1:76G567zgBj3VajaicuXu+ipHUxVGrVVsXV1/qe4pIaI=
-github.com/streamingfast/payment-gateway v0.0.0-20261120190507-14c5cb44d868/go.mod h1:09w7rqIrhl+Y8wrbW5Fz1i+B0ggOf/CNbIujVseeEME=
+github.com/streamingfast/payment-gateway v0.0.0-20261204205226-d4f189d4ab47 h1:ZMWah3j9NeFW8Av/gwpUNSpxkpd/hGLc3IAOkVeNPuk=
+github.com/streamingfast/payment-gateway v0.0.0-20261204205226-d4f189d4ab47/go.mod h1:09w7rqIrhl+Y8wrbW5Fz1i+B0ggOf/CNbIujVseeEME=
 github.com/streamingfast/pbgo v0.0.6-0.20261112164158-3dc8cc15e275 h1:IBBx3Dmh9V3sjoOFPBW/WK3xG0QoenamXYzSK1Elr+4=
 github.com/streamingfast/pbgo v0.0.6-0.20261112164158-3dc8cc15e275/go.mod h1:MHb9nR5zyNyvA1Zi2wud+hWpoILpll7vpLUijvh3YV0=
 github.com/streamingfast/protoreflect v0.0.0-20231205191344-4b629d20ce8d h1:33VIARqUqBUKXJcuQoOS1rVSms54tgxhhNCmrLptpLg=
 github.com/streamingfast/protoreflect v0.0.0-20231205191344-4b629d20ce8d/go.mod h1:aBJivEdekmFWYSQ29EE/fN9IanJWJXbtjy3ky0XD/jE=
+github.com/streamingfast/protox v0.1.0 h1:nBvsQZBJfBmvB3olTkraHkIttjQgTNTUzPIdxbo38wA=
+github.com/streamingfast/protox v0.1.0/go.mod h1:GGLi2pK94L7gbsxKLiTiol9gWxP7kev3QHEN9tZRuQE=
 github.com/streamingfast/sf-tracing v0.0.0-20260716142341-6172a527bdd6 h1:VoNUplIUf72U3CqhcSbS9j2ff6l/+EXJIArvLzVwhuo=
 github.com/streamingfast/sf-tracing v0.0.0-20260716142341-6172a527bdd6/go.mod h1:H57LMxdkHi0MZ+n7xr7zo9PJv7kZZ38du9w0SizLcFU=
 github.com/streamingfast/shutter v1.5.0 h1:NpzDYzj0HVpSiDJVO/FFSL6QIK/YKOxY0gJAtyaTOgs=

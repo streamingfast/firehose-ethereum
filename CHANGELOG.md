@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See [MAINTAINERS.md](./MAINTAINERS.md)
 for instructions to keep up to date.
 
+## v2.26.1
+
+### Fixed
+
+- Fix `tgm://` API-key authentication rejecting every key (`KMSES256` header alg), a regression in v2.26.0 (firehose-core v1.22.1).
+
 ## v2.26.0
 
 ### Added
