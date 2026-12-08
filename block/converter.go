@@ -14,9 +14,25 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+// chainKind identifies chain-specific RPC conventions that share transaction type bytes
+// (e.g. 0x7e is an OP deposit or a Morph L1 message, 0x7f is Polygon state sync or MorphTx).
+type chainKind int
+
+const (
+	chainKindGeneric chainKind = iota
+	chainKindMorph
+)
+
+func detectChainKind(in *rpc.Block) chainKind {
+	if in.NextL1MsgIndex != nil {
+		return chainKindMorph
+	}
+	return chainKindGeneric
+}
+
 func RpcToEthBlock(in *rpc.Block, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, logger *zap.Logger) (*pbeth.Block, map[string]bool) {
-	isMorph := in.NextL1MsgIndex != nil
-	trx, hashesWithoutTo := toFirehoseTraces(in.Transactions, receipts, logs, isMorph, logger)
+	kind := detectChainKind(in)
+	trx, hashesWithoutTo := toFirehoseTraces(in.Transactions, receipts, logs, kind, logger)
 
 	var blobGasUsed *uint64
 	if in.BlobGasUsed != nil {
@@ -76,7 +92,7 @@ func RpcToEthBlock(in *rpc.Block, receipts map[string]*rpc.TransactionReceipt, l
 		TransactionTraces: trx,
 		BalanceChanges:    nil, // not available
 		CodeChanges:       nil, // not available
-		Withdrawals: ToFirehoseWithdrawals(in.Withdrawals),
+		Withdrawals:       ToFirehoseWithdrawals(in.Withdrawals),
 		Header: &pbeth.BlockHeader{
 			ParentHash:          in.ParentHash.Bytes(),
 			Coinbase:            in.Miner,
@@ -102,9 +118,9 @@ func RpcToEthBlock(in *rpc.Block, receipts map[string]*rpc.TransactionReceipt, l
 			ParentBeaconRoot:    parentBeaconRoot,
 			RequestsHash:        requestsHash,
 			SlotNumber:          slotNumber,
-			MorphNextL1MsgIndex: morphNextL1MsgIndex,
 			BlockAccessListHash: blockAccessListHash,
 			TxDependency:        nil, // not available
+			MorphNextL1MsgIndex: morphNextL1MsgIndex,
 		},
 	}
 	return out, hashesWithoutTo
@@ -189,10 +205,12 @@ func (c *counter) next() uint64 {
 	return prev
 }
 
-func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, receipt *rpc.TransactionReceipt, logs []eth.Log, isMorph bool) *pbeth.TransactionTrace {
+func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, receipt *rpc.TransactionReceipt, logs []eth.Log, kind chainKind) *pbeth.TransactionTrace {
 	var out *pbeth.TransactionTrace
 
-	isMorph = isMorph || transaction.QueueIndex != nil || transaction.FeeTokenID != nil
+	if kind == chainKindGeneric && (transaction.QueueIndex != nil || transaction.FeeTokenID != nil) {
+		kind = chainKindMorph
+	}
 
 	out = &pbeth.TransactionTrace{
 		Hash:         transaction.Hash.Bytes(),
@@ -231,7 +249,7 @@ func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, 
 	if receipt != nil {
 		rawType = uint64(receipt.Type)
 	}
-	txType := resolveFirehoseTxType(rawType, isMorph)
+	txType := resolveFirehoseTxType(rawType, kind)
 
 	if txType == pbeth.TransactionTrace_TRX_TYPE_MORPH {
 		out.MorphTrxInput = toMorphTrxInput(transaction)
@@ -242,7 +260,7 @@ func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, 
 	}
 
 	var fhReceipt *pbeth.TransactionReceipt
-	fhReceipt = toFirehoseReceipts(receipt, ordinal, logs, isMorph, txType) // each log will increment the ordinal by 1
+	fhReceipt = toFirehoseReceipts(receipt, ordinal, logs, kind, txType) // each log will increment the ordinal by 1
 	out.Receipt = fhReceipt
 
 	if receipt != nil {
@@ -259,8 +277,8 @@ func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, 
 	return out
 }
 
-func resolveFirehoseTxType(rawType uint64, isMorph bool) pbeth.TransactionTrace_Type {
-	if isMorph {
+func resolveFirehoseTxType(rawType uint64, kind chainKind) pbeth.TransactionTrace_Type {
+	if kind == chainKindMorph {
 		switch rawType {
 		case 0x7e:
 			return pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE
@@ -313,7 +331,7 @@ func toFirehoseReceiptStatus(in uint64) pbeth.TransactionTraceStatus {
 	}
 }
 
-func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, isMorph bool, logger *zap.Logger) (traces []*pbeth.TransactionTrace, hashesWithoutTo map[string]bool) {
+func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, kind chainKind, logger *zap.Logger) (traces []*pbeth.TransactionTrace, hashesWithoutTo map[string]bool) {
 	ordinal := &counter{}
 
 	transactions, _ := in.Receipts() //todo: this is confusing, Why is it not called Transactions?
@@ -330,7 +348,7 @@ func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.Transa
 		}
 
 		receipt := receipts[transactions[i].Hash.Pretty()]
-		pbTrace := convertTrx(&transactions[i], toBytes, ordinal, receipt, logs[txHash], isMorph)
+		pbTrace := convertTrx(&transactions[i], toBytes, ordinal, receipt, logs[txHash], kind)
 		if !loggedUnknownReceiptStatus && pbTrace.Status == pbeth.TransactionTraceStatus_UNKNOWN {
 			logger.Warn("receipt status is nil, firehose transaction status will be 'Unknown' (if this is pre-byzantium, you should try using an Erigon endpoint to get the status)", zap.String("tx_hash", hex.EncodeToString(pbTrace.Hash)))
 			loggedUnknownReceiptStatus = true
@@ -341,7 +359,7 @@ func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.Transa
 	return out, hashesWithoutTo
 }
 
-func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs []eth.Log, isMorph bool, txType pbeth.TransactionTrace_Type) *pbeth.TransactionReceipt {
+func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs []eth.Log, kind chainKind, txType pbeth.TransactionTrace_Type) *pbeth.TransactionReceipt {
 	if receipt == nil {
 		return &pbeth.TransactionReceipt{
 			Logs: ethLogtoFirehoseLogs(logs, ordinal),
@@ -364,7 +382,7 @@ func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs 
 	if receipt.BlobGasPrice != nil {
 		out.BlobGasPrice = BigIntFromEthUint256(receipt.BlobGasPrice)
 	}
-	if isMorph && txType != pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE {
+	if kind == chainKindMorph && txType != pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE {
 		out.MorphTrxOutput = toMorphTrxOutput(receipt)
 	}
 
