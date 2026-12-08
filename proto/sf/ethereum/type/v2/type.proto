@@ -550,6 +550,12 @@ message TransactionTrace {
   // of its phases reverted, but the phases that committed before it keep their state and logs, and its root call is
   // never reverted. Whatever its status, you iterate over the `calls` array and record the state changes for each
   // call for which `state_reverted == false`. See [AccountAbstractionTrxInput] for how its calls are laid out.
+  //
+  // A Morph MorphTx paying with a fee token (`TRX_TYPE_MORPH` with [MorphTrxOutput.main_call_index] not 0) is the
+  // other exception: the fee token transfers survive when the main call fails, so its root call is a synthetic call
+  // that is never reverted. The transaction is `REVERTED` when the main call reverted and `FAILED` when it failed
+  // for any other reason, and whatever its status, you iterate over the `calls` array and record the state changes
+  // for each call for which `state_reverted == false`. See [MorphTrxOutput] for how its calls are laid out.
   TransactionTraceStatus status = 30;
 
   TransactionReceipt receipt = 31;
@@ -981,6 +987,33 @@ message AccountAbstractionTrxOutput {
 }
 
 // MorphTrxOutput represents the Morph specific fields recorded on the receipt of a transaction.
+//
+// A MorphTx paying with a fee token (`TransactionTrace.Type == TRX_TYPE_MORPH` and
+// [MorphTrxInput.fee_token_id] not 0) has the protocol transfer fee tokens before the main call and
+// optionally refund the unused gas after it. Both transfers survive when the main call fails. Its calls
+// are laid out as follows, the same way an account abstraction transaction is (see
+// [AccountAbstractionTrxInput]):
+//
+// - The root call (`calls[0]`) is a synthetic call (`executed_code == false`) that runs no code. It
+//   carries the state changes made outside the calls: the nonce increment, the native token movements
+//   (L1 fee, fee payouts) and any other state not made by the calls below. It is never reverted.
+// - The fee deduction, the main call and the fee refund are children of the root call (`depth` 1,
+//   `parent_index` is the root call's index), in execution order. Only the transfers that actually
+//   executed are recorded: read-only checks, zero amount and no-op transfers are not, and neither is a
+//   refund that failed.
+// - In call mode, a fee call is the real ERC-20 `transfer` call, its `Transfer` log is in the call's logs
+//   and in the receipt logs. In slot mode, the protocol writes the token's balance slots without any EVM
+//   frame or log, the fee call is then a synthetic call (`executed_code == false`) on the token contract
+//   holding the balance slots `storage_changes` and their `keccak_preimages` (`keccak256(address ||
+//   balance_slot)`), with no log. The registry can switch mode in the middle of a transaction, each fee
+//   call is therefore independently real or synthetic.
+// - The state changes of the fee calls are never reverted, only the main call and its children are when
+//   it fails.
+// - [TransactionTrace.status], [TransactionTrace.return_data] and the `to` of a contract creation are
+//   those of the main call.
+//
+// The call indexes below are set only for this layout. A MorphTx paying with the native token and an
+// L1 message have a single root call, the main call, like any other transaction.
 message MorphTrxOutput {
   // L1Fee is the fee, in the native token, paid to cover the cost of posting this transaction's
   // data to the L1 chain. It is populated for every Morph transaction except L1 messages, which
@@ -1004,6 +1037,26 @@ message MorphTrxOutput {
   // This will is populated only if `TransactionTrace.Type == TRX_TYPE_MORPH` and
   // [MorphTrxInput.fee_token_id] is not 0.
   BigInt token_scale = 3;
+
+  // FeeDeductionCallIndex is the index (`Call.index`) of the call that transferred the fee tokens from
+  // the sender before the main call. 0 means there is none.
+  //
+  // Set only for the token fee layout described on [MorphTrxOutput].
+  uint32 fee_deduction_call_index = 4;
+
+  // MainCallIndex is the index (`Call.index`) of the call executing the transaction's `to`, `value` and
+  // `input`. It is 0 when the transaction does not use the token fee layout, the main call is then the
+  // root call.
+  //
+  // Set only for the token fee layout described on [MorphTrxOutput].
+  uint32 main_call_index = 5;
+
+  // FeeRefundCallIndex is the index (`Call.index`) of the call that refunded the unused gas, in fee
+  // tokens, to the sender after the main call. 0 means there is none: nothing to refund, a refund
+  // rounded down to 0 or a refund that failed.
+  //
+  // Set only for the token fee layout described on [MorphTrxOutput].
+  uint32 fee_refund_call_index = 6;
 }
 
 message Log {
