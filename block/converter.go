@@ -208,10 +208,6 @@ func (c *counter) next() uint64 {
 func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, receipt *rpc.TransactionReceipt, logs []eth.Log, kind chainKind) *pbeth.TransactionTrace {
 	var out *pbeth.TransactionTrace
 
-	if kind == chainKindGeneric && (transaction.QueueIndex != nil || transaction.FeeTokenID != nil) {
-		kind = chainKindMorph
-	}
-
 	out = &pbeth.TransactionTrace{
 		Hash:         transaction.Hash.Bytes(),
 		To:           toBytes,
