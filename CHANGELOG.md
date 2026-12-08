@@ -18,6 +18,8 @@ for instructions to keep up to date.
 
 - Substreams: add `delete_key` and `delete_keys` store host functions so modules can delete exact store keys without the full-store scan of `delete_prefix` ([substreams#1085](https://github.com/streamingfast/substreams/pull/1085)). Deploy tier1, and any remote squasher, no later than tier2: an older tier1 merging a partial file from a newer tier2 keeps keys it should have deleted.
 
+- Poller/tools: `fireeth tools compare-blocks-rpc` (`block.RpcToEthBlock`) now rebuilds Morph L2 blocks from JSON-RPC: sets `BlockHeader.morph_next_l1_msg_index`, tells Morph L1 messages (`0x7e`) and MorphTx (`0x7f`) apart from OP Stack deposits and Polygon state sync, and fills `TransactionTrace.morph_trx_input`, `morph_l1_message_trx_input` and `TransactionReceipt.morph_trx_output`. Requires an `eth-go` that decodes Morph RPC fields ([eth-go#19](https://github.com/streamingfast/eth-go/pull/19)).
+
 ### Changed
 
 - Bump `firehose-core` to [v1.22.0](https://github.com/streamingfast/firehose-core/releases/tag/v1.22.0), `substreams` to [v1.28.0](https://github.com/streamingfast/substreams/releases/tag/v1.28.0) and `dgrpc` to `085339f`. See the firehose-core and substreams release notes for the full list. Highlights:
