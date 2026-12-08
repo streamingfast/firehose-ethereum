@@ -16,6 +16,7 @@ for instructions to keep up to date.
 
 - Poller: the block fetchers of `fireeth tools poller` (`optimism`, `arb-one`, `generic-evm`, `firehose-tracer-api`) now report the chain head block number to the block poller. With a firehose-core that includes streamingfast/firehose-core#351, the poller warns `start block is above the chain head block, the poller waits until the chain reaches it` on startup instead of waiting silently.
 
+- Block model: add `fee_deduction_call_index`, `main_call_index` and `fee_refund_call_index` to `MorphTrxOutput` and document the call layout of a Morph MorphTx paying with a fee token. Its root call is a synthetic call that is never reverted, wrapping the fee deduction, the main call and the fee refund (children, in execution order), like an account abstraction transaction. The `TransactionTrace.status` documentation lists it as an exception. `evm-firehose-tracer-rs` must regenerate its bindings.
 - Substreams: add `delete_key` and `delete_keys` store host functions so modules can delete exact store keys without the full-store scan of `delete_prefix` ([substreams#1085](https://github.com/streamingfast/substreams/pull/1085)). Deploy tier1, and any remote squasher, no later than tier2: an older tier1 merging a partial file from a newer tier2 keeps keys it should have deleted.
 
 ### Changed

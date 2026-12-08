@@ -1803,6 +1803,21 @@ func (m *MorphTrxOutput) MarshalToSizedBufferVT(dAtA []byte) (int, error) {
 		i -= len(m.unknownFields)
 		copy(dAtA[i:], m.unknownFields)
 	}
+	if m.FeeRefundCallIndex != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.FeeRefundCallIndex))
+		i--
+		dAtA[i] = 0x30
+	}
+	if m.MainCallIndex != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.MainCallIndex))
+		i--
+		dAtA[i] = 0x28
+	}
+	if m.FeeDeductionCallIndex != 0 {
+		i = protohelpers.EncodeVarint(dAtA, i, uint64(m.FeeDeductionCallIndex))
+		i--
+		dAtA[i] = 0x20
+	}
 	if m.TokenScale != nil {
 		size, err := m.TokenScale.MarshalToSizedBufferVT(dAtA[:i])
 		if err != nil {
@@ -3747,6 +3762,15 @@ func (m *MorphTrxOutput) SizeVT() (n int) {
 	if m.TokenScale != nil {
 		l = m.TokenScale.SizeVT()
 		n += 1 + l + protohelpers.SizeOfVarint(uint64(l))
+	}
+	if m.FeeDeductionCallIndex != 0 {
+		n += 1 + protohelpers.SizeOfVarint(uint64(m.FeeDeductionCallIndex))
+	}
+	if m.MainCallIndex != 0 {
+		n += 1 + protohelpers.SizeOfVarint(uint64(m.MainCallIndex))
+	}
+	if m.FeeRefundCallIndex != 0 {
+		n += 1 + protohelpers.SizeOfVarint(uint64(m.FeeRefundCallIndex))
 	}
 	n += len(m.unknownFields)
 	return n
@@ -9263,6 +9287,63 @@ func (m *MorphTrxOutput) UnmarshalVT(dAtA []byte) error {
 				return err
 			}
 			iNdEx = postIndex
+		case 4:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field FeeDeductionCallIndex", wireType)
+			}
+			m.FeeDeductionCallIndex = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return protohelpers.ErrIntOverflow
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.FeeDeductionCallIndex |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 5:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field MainCallIndex", wireType)
+			}
+			m.MainCallIndex = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return protohelpers.ErrIntOverflow
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.MainCallIndex |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 6:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field FeeRefundCallIndex", wireType)
+			}
+			m.FeeRefundCallIndex = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return protohelpers.ErrIntOverflow
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.FeeRefundCallIndex |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
 		default:
 			iNdEx = preIndex
 			skippy, err := protohelpers.Skip(dAtA[iNdEx:])
