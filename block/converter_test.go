@@ -51,7 +51,7 @@ func TestConvertTrx(t *testing.T) {
 				Logs: test.logs,
 			}
 
-			out := convertTrx(in, nil, ordinal, receipt, nil, chainKindGeneric)
+			out := convertTrx(in, nil, ordinal, receipt, nil, ChainKindGeneric)
 
 			i := test.beginOrdinal
 			assert.Equal(t, i, out.BeginOrdinal)
@@ -165,7 +165,7 @@ func TestConvertTrxBlobGas(t *testing.T) {
 			receipt := &rpc.TransactionReceipt{}
 			require.NoError(t, json.Unmarshal([]byte(test.receiptJSON), receipt))
 
-			out := convertTrx(&rpc.Transaction{}, nil, &counter{}, receipt, nil, chainKindGeneric)
+			out := convertTrx(&rpc.Transaction{}, nil, &counter{}, receipt, nil, ChainKindGeneric)
 
 			assert.Equal(t, test.wantBlobGasUsed, out.BlobGas)
 			assert.Equal(t, test.wantBlobGasUsed, out.Receipt.BlobGasUsed)
@@ -265,10 +265,10 @@ func TestRpcToEthBlockMorphAndChainDisambiguation(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(`{"type":"0x7e","status":"0x1","gasUsed":"0x5208","cumulativeGasUsed":"0x5208","l1Fee":"0x1234","logs":[]}`), &opReceipt))
 	require.NoError(t, json.Unmarshal([]byte(`{"type":"0x7f","status":"0x1","gasUsed":"0x5208","cumulativeGasUsed":"0x5208","logs":[]}`), &polygonReceipt))
 
-	opTrace := convertTrx(&rpc.Transaction{Type: 0x7e}, nil, &counter{}, &opReceipt, nil, chainKindGeneric)
+	opTrace := convertTrx(&rpc.Transaction{Type: 0x7e}, nil, &counter{}, &opReceipt, nil, ChainKindGeneric)
 	assert.Equal(t, pbeth.TransactionTrace_TRX_TYPE_OPTIMISM_DEPOSIT, opTrace.Type)
 	assert.Nil(t, opTrace.Receipt.MorphTrxOutput)
 
-	polygonTrace := convertTrx(&rpc.Transaction{Type: 0x7f}, nil, &counter{}, &polygonReceipt, nil, chainKindGeneric)
+	polygonTrace := convertTrx(&rpc.Transaction{Type: 0x7f}, nil, &counter{}, &polygonReceipt, nil, ChainKindGeneric)
 	assert.Equal(t, pbeth.TransactionTrace_TRX_TYPE_POLYGON_STATE_SYNC, polygonTrace.Type)
 }

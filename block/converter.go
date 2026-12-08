@@ -14,20 +14,11 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-// chainKind identifies chain-specific RPC conventions that share transaction type bytes
-// (e.g. 0x7e is an OP deposit or a Morph L1 message, 0x7f is Polygon state sync or MorphTx).
-type chainKind int
-
-const (
-	chainKindGeneric chainKind = iota
-	chainKindMorph
-)
-
-func detectChainKind(in *rpc.Block) chainKind {
+func detectChainKind(in *rpc.Block) ChainKind {
 	if in.NextL1MsgIndex != nil {
-		return chainKindMorph
+		return ChainKindMorph
 	}
-	return chainKindGeneric
+	return ChainKindGeneric
 }
 
 func RpcToEthBlock(in *rpc.Block, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, logger *zap.Logger) (*pbeth.Block, map[string]bool) {
@@ -205,7 +196,7 @@ func (c *counter) next() uint64 {
 	return prev
 }
 
-func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, receipt *rpc.TransactionReceipt, logs []eth.Log, kind chainKind) *pbeth.TransactionTrace {
+func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, receipt *rpc.TransactionReceipt, logs []eth.Log, kind ChainKind) *pbeth.TransactionTrace {
 	var out *pbeth.TransactionTrace
 
 	out = &pbeth.TransactionTrace{
@@ -273,8 +264,8 @@ func convertTrx(transaction *rpc.Transaction, toBytes []byte, ordinal *counter, 
 	return out
 }
 
-func resolveFirehoseTxType(rawType uint64, kind chainKind) pbeth.TransactionTrace_Type {
-	if kind == chainKindMorph {
+func resolveFirehoseTxType(rawType uint64, kind ChainKind) pbeth.TransactionTrace_Type {
+	if kind == ChainKindMorph {
 		switch rawType {
 		case 0x7e:
 			return pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE
@@ -327,7 +318,7 @@ func toFirehoseReceiptStatus(in uint64) pbeth.TransactionTraceStatus {
 	}
 }
 
-func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, kind chainKind, logger *zap.Logger) (traces []*pbeth.TransactionTrace, hashesWithoutTo map[string]bool) {
+func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.TransactionReceipt, logs map[string][]eth.Log, kind ChainKind, logger *zap.Logger) (traces []*pbeth.TransactionTrace, hashesWithoutTo map[string]bool) {
 	ordinal := &counter{}
 
 	transactions, _ := in.Receipts() //todo: this is confusing, Why is it not called Transactions?
@@ -355,7 +346,7 @@ func toFirehoseTraces(in *rpc.BlockTransactions, receipts map[string]*rpc.Transa
 	return out, hashesWithoutTo
 }
 
-func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs []eth.Log, kind chainKind, txType pbeth.TransactionTrace_Type) *pbeth.TransactionReceipt {
+func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs []eth.Log, kind ChainKind, txType pbeth.TransactionTrace_Type) *pbeth.TransactionReceipt {
 	if receipt == nil {
 		return &pbeth.TransactionReceipt{
 			Logs: ethLogtoFirehoseLogs(logs, ordinal),
@@ -378,7 +369,7 @@ func toFirehoseReceipts(receipt *rpc.TransactionReceipt, ordinal *counter, logs 
 	if receipt.BlobGasPrice != nil {
 		out.BlobGasPrice = BigIntFromEthUint256(receipt.BlobGasPrice)
 	}
-	if kind == chainKindMorph && txType != pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE {
+	if kind == ChainKindMorph && txType != pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE {
 		out.MorphTrxOutput = toMorphTrxOutput(receipt)
 	}
 
