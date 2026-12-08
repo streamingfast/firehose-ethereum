@@ -4,17 +4,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See [MAINTAINERS.md](./MAINTAINERS.md)
 for instructions to keep up to date.
 
-## Unreleased
+## v2.26.1
+
+### Fixed
+
+- Fix `tgm://` API-key authentication rejecting every key (`KMSES256` header alg), a regression in v2.26.0 (firehose-core v1.22.1).
+
+## v2.26.0
 
 ### Added
 
 - Poller: the block fetchers of `fireeth tools poller` (`optimism`, `arb-one`, `generic-evm`, `firehose-tracer-api`) now report the chain head block number to the block poller. With a firehose-core that includes streamingfast/firehose-core#351, the poller warns `start block is above the chain head block, the poller waits until the chain reaches it` on startup instead of waiting silently.
 
 - Block model: add `fee_deduction_call_index`, `main_call_index` and `fee_refund_call_index` to `MorphTrxOutput` and document the call layout of a Morph MorphTx paying with a fee token. Its root call is a synthetic call that is never reverted, wrapping the fee deduction, the main call and the fee refund (children, in execution order), like an account abstraction transaction. The `TransactionTrace.status` documentation lists it as an exception. `evm-firehose-tracer-rs` must regenerate its bindings.
+- Substreams: add `delete_key` and `delete_keys` store host functions so modules can delete exact store keys without the full-store scan of `delete_prefix` ([substreams#1085](https://github.com/streamingfast/substreams/pull/1085)). Deploy tier1, and any remote squasher, no later than tier2: an older tier1 merging a partial file from a newer tier2 keeps keys it should have deleted.
 
 ### Changed
 
-- Bump `firehose-core` to `c161cde` (`develop`, after [v1.21.2](https://github.com/streamingfast/firehose-core/releases/tag/v1.21.2)) and `substreams` to `1661a96`. The merger health check reports not serving while the merger is stuck on a hole, substreams-tier1 retries jobs on a tier2 that went silent (`--substreams-tier1-subrequests-disappear-timeout`, default `90s`), and firehose and substreams-tier1 keep streaming when the merger falls behind. See the firehose-core `CHANGELOG.md` `Unreleased` section for the full list.
+- Bump `firehose-core` to [v1.22.0](https://github.com/streamingfast/firehose-core/releases/tag/v1.22.0), `substreams` to [v1.28.0](https://github.com/streamingfast/substreams/releases/tag/v1.28.0) and `dgrpc` to `085339f`. See the firehose-core and substreams release notes for the full list. Highlights:
+  - Substreams tier1 linear/live streams now send an idle progress heartbeat (every 20s for the first minute, 30s until 5 minutes, then every minute, or `progress_messages_interval_ms` when the client sets it). Final-blocks-only Ethereum streams used to send nothing for ~6.4 minutes between finality bursts, and client-side NATs dropped them silently.
+  - Substreams tier1 and tier2 servers now send HTTP/2 PINGs (30s read-idle, 15s ack timeout) on both TLS and plaintext listeners. There is no runtime switch to turn them off. Watch for `timeout waiting for PING response` in the logs.
+  - HTTP/2 server settings are no longer ignored on TLS listeners. Effective stream limits are unchanged (250 on TLS, 1000 on h2c).
+  - The merger health check reports not serving while the merger is stuck on a hole, substreams-tier1 retries jobs on a tier2 that went silent (`--substreams-tier1-subrequests-disappear-timeout`, default `90s`), and firehose and substreams-tier1 keep streaming when the merger falls behind.
 - Bump `payment-gateway` to `14c5cb44d868`. The `tgm://` auth plugin now rejects requests whose JWT reissue is refused by the issuer (disabled or revoked API key, disabled organization), instead of accepting the old token. Issuer 5xx, 429, timeouts and network errors still accept it.
 
 ## v2.25.0
