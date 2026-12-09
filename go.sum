@@ -2335,8 +2335,8 @@ github.com/streamingfast/dtracing v0.0.0-20260303163312-862cb0fb60c9 h1:RaMv0J2e
 github.com/streamingfast/dtracing v0.0.0-20260303163312-862cb0fb60c9/go.mod h1:huOJyjMYS6K8upTuxDxaNd+emD65RrXoVBvh8f1/7Ns=
 github.com/streamingfast/dummy-blockchain v1.7.10 h1:UDYKbd5LyhGezuflw3CxEsz+X07hbNEJDqkRaRDf29c=
 github.com/streamingfast/dummy-blockchain v1.7.10/go.mod h1:LM3ZPF/HwuUJGdW3sIL68wOOkJk/JsE5eDBO9EGETc4=
-github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec h1:zPeX8Mzujctd/vTbUq24XJzNdqj950h1IcQ2cVIFslk=
-github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec/go.mod h1:iaGNhvYNm/UeLa6QYGgkhPRaub+paEfIUk+jzvE3dCA=
+github.com/streamingfast/eth-go v0.0.0-20261208212604-acb9daee6e00 h1:I5ge9z8oEmhacj4g5Zs6oHYV7hIQWrmKsFD95gN0e4M=
+github.com/streamingfast/eth-go v0.0.0-20261208212604-acb9daee6e00/go.mod h1:iaGNhvYNm/UeLa6QYGgkhPRaub+paEfIUk+jzvE3dCA=
 github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd h1:t5n8dDcgUi7t36Qwxm19K4H2vyOLJfY6MHxTbOvK1z8=
 github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd/go.mod h1:du6tys2Q6X2pRQ3JbCziWiy7Y7KrOcl4CSb9uiGsVxA=
 github.com/streamingfast/firehose-core v1.22.1 h1:m4GZhHmQr7bjKBakjJSkKj96gTm9FhmfNonYUZzvLZ4=

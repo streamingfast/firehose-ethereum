@@ -7,8 +7,10 @@ import (
 
 	"github.com/streamingfast/eth-go"
 	"github.com/streamingfast/eth-go/rpc"
+	pbeth "github.com/streamingfast/firehose-ethereum/types/pb/sf/ethereum/type/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
 )
 
 func TestConvertTrx(t *testing.T) {
@@ -49,7 +51,7 @@ func TestConvertTrx(t *testing.T) {
 				Logs: test.logs,
 			}
 
-			out := convertTrx(in, nil, ordinal, receipt, nil)
+			out := convertTrx(in, nil, ordinal, receipt, nil, ChainKindGeneric)
 
 			i := test.beginOrdinal
 			assert.Equal(t, i, out.BeginOrdinal)
@@ -163,10 +165,110 @@ func TestConvertTrxBlobGas(t *testing.T) {
 			receipt := &rpc.TransactionReceipt{}
 			require.NoError(t, json.Unmarshal([]byte(test.receiptJSON), receipt))
 
-			out := convertTrx(&rpc.Transaction{}, nil, &counter{}, receipt, nil)
+			out := convertTrx(&rpc.Transaction{}, nil, &counter{}, receipt, nil, ChainKindGeneric)
 
 			assert.Equal(t, test.wantBlobGasUsed, out.BlobGas)
 			assert.Equal(t, test.wantBlobGasUsed, out.Receipt.BlobGasUsed)
 		})
 	}
+}
+
+func TestRpcToEthBlockMorphAndChainDisambiguation(t *testing.T) {
+	// 1. Morph block: header nextL1MsgIndex, 0x7e L1 message, 0x7f MorphTx V1, and receipt MorphTrxOutput.
+	var morphBlock rpc.Block
+	require.NoError(t, json.Unmarshal([]byte(`{
+		"number":"0x5",
+		"hash":"0x1111111111111111111111111111111111111111111111111111111111111111",
+		"parentHash":"0x2222222222222222222222222222222222222222222222222222222222222222",
+		"timestamp":"0x60000000",
+		"stateRoot":"0x3333333333333333333333333333333333333333333333333333333333333333",
+		"transactionsRoot":"0x4444444444444444444444444444444444444444444444444444444444444444",
+		"receiptsRoot":"0x5555555555555555555555555555555555555555555555555555555555555555",
+		"mixHash":"0x0000000000000000000000000000000000000000000000000000000000000000",
+		"gasLimit":"0x1c9c380",
+		"gasUsed":"0xa410",
+		"difficulty":"0x0",
+		"totalDifficulty":"0x0",
+		"miner":"0x0000000000000000000000000000000000000000",
+		"logsBloom":"0x00",
+		"extraData":"0x",
+		"baseFeePerGas":"0xf4240",
+		"nextL1MsgIndex":"0x3",
+		"transactions":[
+			{
+				"hash":"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"transactionIndex":"0x0",
+				"type":"0x7e",
+				"queueIndex":"0x2",
+				"from":"0x000000000000000000000000000000000000dead",
+				"to":"0x000000000000000000000000000000000000beef",
+				"gas":"0x5208",
+				"gasPrice":"0x0",
+				"value":"0x0",
+				"nonce":"0x0",
+				"input":"0x"
+			},
+			{
+				"hash":"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"transactionIndex":"0x1",
+				"type":"0x7f",
+				"version":"0x1",
+				"feeTokenID":"0x1",
+				"feeLimit":"0x3e8",
+				"reference":"0xabababababababababababababababababababababababababababababababab",
+				"memo":"0x6d656d6f",
+				"from":"0x0000000000000000000000000000000000001234",
+				"to":"0x0000000000000000000000000000000000005678",
+				"gas":"0x5208",
+				"gasPrice":"0xf4240",
+				"value":"0x0",
+				"nonce":"0x1",
+				"input":"0x"
+			}
+		]
+	}`), &morphBlock))
+
+	var l1Receipt, morphReceipt rpc.TransactionReceipt
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"0x7e","status":"0x1","gasUsed":"0x5208","cumulativeGasUsed":"0x5208","l1Fee":"0x0","logs":[]}`), &l1Receipt))
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"0x7f","status":"0x1","gasUsed":"0x5208","cumulativeGasUsed":"0xa410","l1Fee":"0x64","feeRate":"0x1e8480","tokenScale":"0xf4240","logs":[]}`), &morphReceipt))
+
+	receipts := map[string]*rpc.TransactionReceipt{
+		"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": &l1Receipt,
+		"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": &morphReceipt,
+	}
+
+	pbBlock, _ := RpcToEthBlock(&morphBlock, receipts, nil, zap.NewNop())
+	require.NotNil(t, pbBlock.Header.MorphNextL1MsgIndex)
+	assert.Equal(t, uint64(3), *pbBlock.Header.MorphNextL1MsgIndex)
+	require.Len(t, pbBlock.TransactionTraces, 2)
+
+	l1Trace := pbBlock.TransactionTraces[0]
+	assert.Equal(t, pbeth.TransactionTrace_TRX_TYPE_MORPH_L1_MESSAGE, l1Trace.Type)
+	require.NotNil(t, l1Trace.MorphL1MessageTrxInput)
+	assert.Equal(t, uint64(2), l1Trace.MorphL1MessageTrxInput.QueueIndex)
+	assert.Nil(t, l1Trace.Receipt.MorphTrxOutput)
+
+	morphTrace := pbBlock.TransactionTraces[1]
+	assert.Equal(t, pbeth.TransactionTrace_TRX_TYPE_MORPH, morphTrace.Type)
+	require.NotNil(t, morphTrace.MorphTrxInput)
+	assert.Equal(t, uint32(1), morphTrace.MorphTrxInput.Version)
+	assert.Equal(t, uint32(1), morphTrace.MorphTrxInput.FeeTokenId)
+	assert.Equal(t, uint64(1000), morphTrace.MorphTrxInput.FeeLimit.Uint64())
+	assert.Equal(t, []byte("memo"), morphTrace.MorphTrxInput.Memo)
+	require.NotNil(t, morphTrace.Receipt.MorphTrxOutput)
+	assert.Equal(t, uint64(100), morphTrace.Receipt.MorphTrxOutput.L1Fee.Uint64())
+	assert.Equal(t, uint64(2_000_000), morphTrace.Receipt.MorphTrxOutput.FeeRate.Uint64())
+	assert.Equal(t, uint64(1_000_000), morphTrace.Receipt.MorphTrxOutput.TokenScale.Uint64())
+
+	// 2. Non-Morph chains keep Optimism 0x7e, Polygon 0x7f, and ignore OP-Stack l1Fee on receipts.
+	var opReceipt, polygonReceipt rpc.TransactionReceipt
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"0x7e","status":"0x1","gasUsed":"0x5208","cumulativeGasUsed":"0x5208","l1Fee":"0x1234","logs":[]}`), &opReceipt))
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"0x7f","status":"0x1","gasUsed":"0x5208","cumulativeGasUsed":"0x5208","logs":[]}`), &polygonReceipt))
+
+	opTrace := convertTrx(&rpc.Transaction{Type: 0x7e}, nil, &counter{}, &opReceipt, nil, ChainKindGeneric)
+	assert.Equal(t, pbeth.TransactionTrace_TRX_TYPE_OPTIMISM_DEPOSIT, opTrace.Type)
+	assert.Nil(t, opTrace.Receipt.MorphTrxOutput)
+
+	polygonTrace := convertTrx(&rpc.Transaction{Type: 0x7f}, nil, &counter{}, &polygonReceipt, nil, ChainKindGeneric)
+	assert.Equal(t, pbeth.TransactionTrace_TRX_TYPE_POLYGON_STATE_SYNC, polygonTrace.Type)
 }

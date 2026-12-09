@@ -21,7 +21,7 @@ require (
 	github.com/streamingfast/dmetering v0.0.0-20260901152443-1ff4cd0d617d
 	github.com/streamingfast/dmetrics v0.0.0-20260819172634-28069dc8018a
 	github.com/streamingfast/dstore v0.2.4-0.20261113162957-b1a065e7db73
-	github.com/streamingfast/eth-go v0.0.0-20261002145937-736af9a002ec
+	github.com/streamingfast/eth-go v0.0.0-20261208212604-acb9daee6e00
 	github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd
 	github.com/streamingfast/firehose-core v1.22.1
 	github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f
