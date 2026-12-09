@@ -4,6 +4,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See [MAINTAINERS.md](./MAINTAINERS.md)
 for instructions to keep up to date.
 
+## Unreleased
+
+### Security
+
+- Upgrade Ubuntu packages of the Docker image at build time, clears glibc CVE-2026-136270 (fixed in `2.39-0ubuntu8.13`).
+
 ## v2.26.1
 
 ### Fixed

@@ -15,8 +15,8 @@ FROM ubuntu:24.04
 
 ARG TARGETPLATFORM
 
-# gettext-base is needed for envsubst
-RUN apt-get update && apt-get -y install ca-certificates htop iotop sysstat strace lsof curl jq tzdata file gettext-base
+# gettext-base is needed for envsubst, upgrade picks up security fixes not yet in the base image (glibc CVE-2026-136270)
+RUN apt-get update && apt-get -y upgrade && apt-get -y install ca-certificates htop iotop sysstat strace lsof curl jq tzdata file gettext-base
 
 # Ubuntu ships no fix yet for the apt CVE-2026-109518, nothing runs apt on this image so drop it
 RUN dpkg --purge --force-remove-protected --force-remove-essential apt libapt-pkg6.0t64 && rm -f /var/lib/dpkg/status-old
