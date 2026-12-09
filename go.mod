@@ -24,7 +24,7 @@ require (
 	github.com/streamingfast/eth-go v0.0.0-20261208212604-acb9daee6e00
 	github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd
 	github.com/streamingfast/firehose-core v1.22.1
-	github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f
+	github.com/streamingfast/firehose-ethereum/types v0.0.0-20261208220635-2e1f684b6a5b
 	github.com/streamingfast/logging v1.2.3-0.20261202181848-2b60449caee0
 	github.com/streamingfast/pbgo v0.0.6-0.20261112164158-3dc8cc15e275
 	github.com/streamingfast/shutter v1.5.0
