@@ -10,6 +10,10 @@ for instructions to keep up to date.
 
 - Bump `github.com/streamingfast/firehose-ethereum/types` to include `fee_deduction_call_index`, `main_call_index` and `fee_refund_call_index` on `MorphTrxOutput` ([#295](https://github.com/streamingfast/firehose-ethereum/pull/295)), so `fireeth` serves them for Morph.
 
+### Security
+
+- Upgrade Ubuntu packages of the Docker image at build time, clears glibc CVE-2026-136270 (fixed in `2.39-0ubuntu8.13`).
+
 ## v2.26.1
 
 ### Fixed
