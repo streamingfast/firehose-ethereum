@@ -2341,8 +2341,8 @@ github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd h1:t5n8dD
 github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd/go.mod h1:du6tys2Q6X2pRQ3JbCziWiy7Y7KrOcl4CSb9uiGsVxA=
 github.com/streamingfast/firehose-core v1.22.1 h1:m4GZhHmQr7bjKBakjJSkKj96gTm9FhmfNonYUZzvLZ4=
 github.com/streamingfast/firehose-core v1.22.1/go.mod h1:lQe7yvoQXAFc7+FUMoF6D+2BccZg6+5FZMLXVaj4x7g=
-github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f h1:aTXlR3l5Z+aIPxVxOHCceVam4gPzszk7qOdl6il9Wp8=
-github.com/streamingfast/firehose-ethereum/types v0.0.0-20261111194310-411aae9f640f/go.mod h1:+ala1ZHyPZy6QZwTw3k7V6tHQ2bXFKP8wIldp2SUJ9Y=
+github.com/streamingfast/firehose-ethereum/types v0.0.0-20261208220635-2e1f684b6a5b h1:DTiBvfZ2t7TCJxHicbGLtO/Te7bKlXn/fLAVFYtrfuk=
+github.com/streamingfast/firehose-ethereum/types v0.0.0-20261208220635-2e1f684b6a5b/go.mod h1:+ala1ZHyPZy6QZwTw3k7V6tHQ2bXFKP8wIldp2SUJ9Y=
 github.com/streamingfast/firehose-networks v0.3.1 h1:zPpbRLhNtxAgdo5dPADwlQLirg0v5HWBcBcQEZWLYxQ=
 github.com/streamingfast/firehose-networks v0.3.1/go.mod h1:Amq/pDHhecniGGzItUBqwnTbdNI5sigtAS8STa4AGNY=
 github.com/streamingfast/google-cloud-go v0.0.0-20241202194114-f77ff78d4f66 h1:c0cmKOyazz58F94SwI5a9qZswiJxk0cXSq08mhBGFAI=
