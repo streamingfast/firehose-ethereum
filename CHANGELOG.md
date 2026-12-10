@@ -10,6 +10,10 @@ for instructions to keep up to date.
 
 - Bump `github.com/streamingfast/firehose-ethereum/types` to include `fee_deduction_call_index`, `main_call_index` and `fee_refund_call_index` on `MorphTrxOutput` ([#295](https://github.com/streamingfast/firehose-ethereum/pull/295)), so `fireeth` serves them for Morph.
 
+### Fixed
+
+- Fix a race in the block hub (relayer, firehose, substreams tier1) where streams joining at the same time could overwrite each other's subscription. A stream that lost its subscription got the blocks the hub already held and then no live blocks and no error, so it stayed connected and silent until restarted (bump `github.com/streamingfast/bstream`, streamingfast/bstream#97).
+
 ### Security
 
 - Upgrade Ubuntu packages of the Docker image at build time, clears glibc CVE-2026-136270 (fixed in `2.39-0ubuntu8.13`).
