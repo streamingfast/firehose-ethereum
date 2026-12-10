@@ -407,6 +407,15 @@ func stripFirehoseTrxReceipt(in *pbeth.TransactionReceipt) {
 		log.Index = 0 // index inside transaction is a pbeth construct, it doesn't exist in RPC interface and we can't reconstruct exactly the same from RPC because the pbeth ones are increased even when a call is reverted.
 	}
 	in.StateRoot = nil // only available on getTransactionReceipt
+	if in.MorphTrxOutput != nil {
+		// Call indexes link into TransactionTrace.Calls, which is not available on RPC.
+		in.MorphTrxOutput.FeeDeductionCallIndex = 0
+		in.MorphTrxOutput.MainCallIndex = 0
+		in.MorphTrxOutput.FeeRefundCallIndex = 0
+		if in.MorphTrxOutput.L1Fee == nil && in.MorphTrxOutput.FeeRate == nil && in.MorphTrxOutput.TokenScale == nil {
+			in.MorphTrxOutput = nil
+		}
+	}
 }
 
 func CompareFirehoseToRPC(fhBlock *pbeth.Block, rpcBlock *rpc.Block, receipts map[string]*rpc.TransactionReceipt, saveFiles bool, ignoreTD bool) (isEqual bool, differences []string) {
