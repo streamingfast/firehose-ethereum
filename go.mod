@@ -19,7 +19,6 @@ require (
 	github.com/streamingfast/cli v0.0.4-0.20250815192146-d8a233ec3d0b
 	github.com/streamingfast/derr v0.0.0-20250814163534-bd7407bd89d7
 	github.com/streamingfast/dmetering v0.0.0-20260901152443-1ff4cd0d617d
-	github.com/streamingfast/dmetrics v0.0.0-20260819172634-28069dc8018a
 	github.com/streamingfast/dstore v0.2.4-0.20261113162957-b1a065e7db73
 	github.com/streamingfast/eth-go v0.0.0-20261208212604-acb9daee6e00
 	github.com/streamingfast/firehose v0.1.1-0.20240118135215-dcf04d40bfcd
@@ -212,6 +211,7 @@ require (
 	github.com/streamingfast/dhammer v0.0.0-20230125192823-c34bbd561bd4 // indirect
 	github.com/streamingfast/dhttp v0.2.1-0.20261113203451-c21fb0b152f7 // indirect
 	github.com/streamingfast/diffx v0.0.0-20260428032925-db795b0d8333 // indirect
+	github.com/streamingfast/dmetrics v0.0.0-20260819172634-28069dc8018a // indirect
 	github.com/streamingfast/dregistry v0.0.0-20260818204944-2fed3956d4e1 // indirect
 	github.com/streamingfast/dsession v0.0.0-20260716142251-bdc5686715bf // indirect
 	github.com/streamingfast/dtracing v0.0.0-20260303163312-862cb0fb60c9 // indirect

@@ -8,7 +8,16 @@ for instructions to keep up to date.
 
 ### Changed
 
+- Console reader metrics now come from firehose-core's generic console reader (after the next firehose-core bump), update your dashboards and alerts. The old metrics are deprecated, firehose-core still emits them under the `firecore_console_reader_` prefix for now and they will be removed:
+  - `console_reader_block_read_count` (now `firecore_console_reader_block_read_count`, deprecated) is replaced by `firecore_reader_block_read_total`.
+  - `console_reader_block_total_parse_time` (now `firecore_console_reader_block_total_parse_time`, deprecated) is replaced by `firecore_reader_block_parse_duration_seconds`, a histogram in seconds; its `_sum` series is the total parse time.
+  - New block metrics are available: `firecore_reader_block_size_bytes`, `firecore_reader_block_elements{kind}` (`transaction`, `call`, `log`) and `firecore_reader_block_quantity{kind="gas"}`.
+
 - Bump `github.com/streamingfast/firehose-ethereum/types` to include `fee_deduction_call_index`, `main_call_index` and `fee_refund_call_index` on `MorphTrxOutput` ([#295](https://github.com/streamingfast/firehose-ethereum/pull/295)), so `fireeth` serves them for Morph.
+
+### Removed
+
+- Remove the Ethereum-specific console reader and the Firehose protocol 2.x (deep-mind) support, with its normalization and `UpgradeBlockV2ToV3`: `fireeth` now uses firehose-core's generic console reader, which reads protocol 3.x only. `fireeth tools convert-to-v5` no longer converts blocks of version 2.
 
 ### Fixed
 
@@ -2702,7 +2711,6 @@ Note that when the server is above the limit, it waits 500ms before it returns c
 
 ### Added
 
-* New Prometheus metric `console_reader_trx_read_count` can be used to obtain a transaction rate of how many transactions were read from the node over a period of time.
 
 * New Prometheus metric `console_reader_block_read_count` can be used to obtain a block rate of how many blocks were read from the node over a period of time.
 

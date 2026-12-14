@@ -186,27 +186,6 @@ func Test_setMissingCallOrdinals(t *testing.T) {
 	}
 }
 
-func Test_convertEthereumBlockToV5_delegateCallerOfVersion2(t *testing.T) {
-	block := &pbeth.Block{
-		Ver: 2,
-		TransactionTraces: []*pbeth.TransactionTrace{
-			{
-				BeginOrdinal: 1,
-				EndOrdinal:   6,
-				Calls: []*pbeth.Call{
-					{Index: 1, BeginOrdinal: 2, EndOrdinal: 5, Address: []byte{0xaa}, Caller: []byte{0x01}},
-					{Index: 2, ParentIndex: 1, BeginOrdinal: 3, EndOrdinal: 4, CallType: pbeth.CallType_DELEGATE, Address: []byte{0xbb}, Caller: []byte{0x01}},
-				},
-			},
-		},
-	}
-
-	convertEthereumBlockToV5(block)
-
-	assert.Equal(t, int32(5), block.Ver)
-	assert.Equal(t, []byte{0xaa}, block.TransactionTraces[0].Calls[1].Caller)
-}
-
 func Test_keepStorageSlotKeccakPreimages(t *testing.T) {
 	hash := func(b byte) []byte { return word(b) }
 	key := func(b []byte) string { return hex.EncodeToString(b) }

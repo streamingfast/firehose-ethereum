@@ -5,12 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/streamingfast/firehose-ethereum/codec"
+	firecore "github.com/streamingfast/firehose-core"
 	pbeth "github.com/streamingfast/firehose-ethereum/types/pb/sf/ethereum/type/v2"
+	"github.com/streamingfast/logging"
 	"github.com/stretchr/testify/require"
-	"go.uber.org/zap"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
+
+var zlogTest, tracerTest = logging.PackageLogger("fireeth_test", "github.com/streamingfast/firehose-ethereum/cmd/fireeth.test")
 
 func TestFireBlockLineParsedByConsoleReader(t *testing.T) {
 	blockTime := time.Unix(1700000000, 123456789).UTC()
@@ -35,7 +37,7 @@ func TestFireBlockLineParsedByConsoleReader(t *testing.T) {
 	lines <- line
 	close(lines)
 
-	reader, err := codec.NewConsoleReader(lines, nil, zap.NewNop(), nil)
+	reader, err := firecore.NewConsoleReader(lines, nil, zlogTest, tracerTest)
 	require.NoError(t, err)
 
 	block, err := reader.ReadBlock()
