@@ -14,7 +14,6 @@ import (
 	firecore "github.com/streamingfast/firehose-core"
 	fhCmd "github.com/streamingfast/firehose-core/cmd"
 	"github.com/streamingfast/firehose-core/firehose/info"
-	"github.com/streamingfast/firehose-ethereum/codec"
 	ethss "github.com/streamingfast/firehose-ethereum/substreams"
 	"github.com/streamingfast/firehose-ethereum/transform"
 	pbeth "github.com/streamingfast/firehose-ethereum/types/pb/sf/ethereum/type/v2"
@@ -65,7 +64,7 @@ func Chain() *firecore.Chain[*pbeth.Block] {
 			transform.MultiLogFilterMessageName:    transform.NewMultiLogFilterTransformFactory,
 		},
 
-		ConsoleReaderFactory: codec.NewConsoleReader,
+		ConsoleReaderFactory: firecore.NewConsoleReader,
 
 		RegisterExtraStartFlags: func(flags *pflag.FlagSet) {
 			// The "\n" is there on purpose to improve readability of the added elements

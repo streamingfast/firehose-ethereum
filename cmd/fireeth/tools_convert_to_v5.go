@@ -24,7 +24,7 @@ import (
 func newConvertToV5Cmd(logger *zap.Logger) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "convert-to-v5 <src-blocks-store> <dest-blocks-store> <start-block> <stop-block>",
-		Short: "convert blocks of version 2, 3 or 4 to version 5 and write the merged-blocks files to destination",
+		Short: "convert blocks of version 3 or 4 to version 5 and write the merged-blocks files to destination",
 		Long: cli.Dedent(`
 			Rewrites every merged-blocks file of the range so its blocks match what a version 5
 			tracer records, and sets their version to 5.
@@ -44,11 +44,6 @@ func newConvertToV5Cmd(logger *zap.Logger) *cobra.Command {
 			  - 'Log.index' counts every log of the transaction in the order they were emitted,
 			    logs of reverted calls included. A receipt log gets the index of its copy in the
 			    calls. Version 3 and below counted the receipt logs only.
-
-			Fixed on blocks of version 2:
-
-			  - the caller of a DELEGATE call is set to the address of its closest ancestor that is
-			    not a DELEGATE call.
 
 			Fixed on blocks of version 3 and below:
 

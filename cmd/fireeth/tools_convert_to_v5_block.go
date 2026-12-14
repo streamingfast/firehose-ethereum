@@ -8,14 +8,13 @@ import (
 	"sort"
 
 	"github.com/holiman/uint256"
-	"github.com/streamingfast/firehose-ethereum/codec"
 	pbeth "github.com/streamingfast/firehose-ethereum/types/pb/sf/ethereum/type/v2"
 )
 
 // convertedBlockVersion is the `Block.ver` written by convertEthereumBlockToV5.
 const convertedBlockVersion = 5
 
-// convertEthereumBlockToV5 rewrites a block of version 2, 3 or 4 in place so it matches what a
+// convertEthereumBlockToV5 rewrites a block of version 3 or 4 in place so it matches what a
 // version 5 tracer records. Every step leaves an already converted block unchanged, so blocks
 // of version 5 written by a tracer that did not filter keccak preimages can go through it too.
 func convertEthereumBlockToV5(block *pbeth.Block) {
@@ -24,7 +23,6 @@ func convertEthereumBlockToV5(block *pbeth.Block) {
 	}
 
 	fixVersion3KnownIssues := block.Ver < 4
-	codec.UpgradeBlockV2ToV3(block)
 
 	if fixVersion3KnownIssues {
 		moveTransactionOrdinalsAfterSystemCalls(block)
