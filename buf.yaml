@@ -2,6 +2,8 @@ version: v2
 modules:
   - path: proto
     name: buf.build/streamingfast/firehose-ethereum
+deps:
+  - buf.build/streamingfast/firehose
 lint:
   use:
     - DEFAULT

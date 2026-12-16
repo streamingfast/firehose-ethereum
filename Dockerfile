@@ -1,5 +1,5 @@
 # Go 1.27.4 rejects the libwasmtime.a bundled with wasmtime-go (disallowed LTO section ".llvmbc").
-FROM golang:1.27.3-bookworm AS build
+FROM golang:1.27.5-bookworm AS build
 WORKDIR /app
 
 COPY go.mod go.sum ./

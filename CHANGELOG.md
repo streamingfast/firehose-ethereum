@@ -6,6 +6,10 @@ for instructions to keep up to date.
 
 ## Unreleased
 
+### Added
+
+- Annotate the `sf.ethereum.type.v2.Block` proto with `firehose/options.proto` options (`block`, `transactions`, `element` for calls and receipt logs, `quantity` for header `gas_used`) so `firehose-core` can export per-block metrics generically. Requires `github.com/streamingfast/pbgo` for the generated code.
+
 ### Changed
 
 - Console reader metrics now come from firehose-core's generic console reader (after the next firehose-core bump), update your dashboards and alerts. The old metrics are deprecated, firehose-core still emits them under the `firecore_console_reader_` prefix for now and they will be removed:
@@ -26,6 +30,7 @@ for instructions to keep up to date.
 ### Security
 
 - Upgrade Ubuntu packages of the Docker image at build time, clears glibc CVE-2026-136270 (fixed in `2.39-0ubuntu8.13`).
+- Bump Go to `1.27.5` (clears CVE-2026-97048 and CVE-2026-97050) and `golang.org/x/net` to `0.64.0` (clears CVE-2026-97047).
 
 ## v2.26.1
 
