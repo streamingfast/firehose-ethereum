@@ -30,6 +30,7 @@ for instructions to keep up to date.
 ### Security
 
 - Upgrade Ubuntu packages of the Docker image at build time, clears glibc CVE-2026-136270 (fixed in `2.39-0ubuntu8.13`).
+- Bump Go to `1.27.5` (clears CVE-2026-97048 and CVE-2026-97050) and `golang.org/x/net` to `0.64.0` (clears CVE-2026-97047).
 
 ## v2.26.1
 
