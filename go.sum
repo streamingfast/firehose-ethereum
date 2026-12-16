@@ -2360,6 +2360,8 @@ github.com/streamingfast/payment-gateway v0.0.0-20261204205226-d4f189d4ab47 h1:Z
 github.com/streamingfast/payment-gateway v0.0.0-20261204205226-d4f189d4ab47/go.mod h1:09w7rqIrhl+Y8wrbW5Fz1i+B0ggOf/CNbIujVseeEME=
 github.com/streamingfast/pbgo v0.0.6-0.20261112164158-3dc8cc15e275 h1:IBBx3Dmh9V3sjoOFPBW/WK3xG0QoenamXYzSK1Elr+4=
 github.com/streamingfast/pbgo v0.0.6-0.20261112164158-3dc8cc15e275/go.mod h1:MHb9nR5zyNyvA1Zi2wud+hWpoILpll7vpLUijvh3YV0=
+github.com/streamingfast/pbgo v0.0.6-0.20261214205942-c84a39aabfa5 h1:1Uvcoau6z9XdoregabflEzMP4khCJFEv7hSBG4E11tY=
+github.com/streamingfast/pbgo v0.0.6-0.20261214205942-c84a39aabfa5/go.mod h1:MHb9nR5zyNyvA1Zi2wud+hWpoILpll7vpLUijvh3YV0=
 github.com/streamingfast/protoreflect v0.0.0-20231205191344-4b629d20ce8d h1:33VIARqUqBUKXJcuQoOS1rVSms54tgxhhNCmrLptpLg=
 github.com/streamingfast/protoreflect v0.0.0-20231205191344-4b629d20ce8d/go.mod h1:aBJivEdekmFWYSQ29EE/fN9IanJWJXbtjy3ky0XD/jE=
 github.com/streamingfast/protox v0.1.0 h1:nBvsQZBJfBmvB3olTkraHkIttjQgTNTUzPIdxbo38wA=

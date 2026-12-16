@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package sf.ethereum.type.v2;
 
+import "firehose/options.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/streamingfast/firehose-ethereum/types/pb/sf/ethereum/type/v2;pbeth";
@@ -79,6 +80,8 @@ option go_package = "github.com/streamingfast/firehose-ethereum/types/pb/sf/ethe
 // corresponding code change. Applications must handle these state changes appropriately,
 // preserving them regardless of transaction success status to maintain EIP-7702 compliance.
 message Block {
+  option (firehose.block) = true;
+
   // Hash is the block's hash.
   bytes hash = 2;
   // Number is the block's height at which this block was mined.
@@ -101,7 +104,7 @@ message Block {
   // in this block. In in there that you will find most of the Ethereum data model.
   //
   // They are ordered by the order of execution of the transaction in the block.
-  repeated TransactionTrace transaction_traces = 10;
+  repeated TransactionTrace transaction_traces = 10 [(firehose.transactions) = true];
 
   // BalanceChanges here is the array of ETH transfer that happened at the block level
   // outside of the normal transaction flow of a block. The best example of this is mining
@@ -201,7 +204,7 @@ message BlockHeader {
 
   uint64 number = 9;
   uint64 gas_limit = 10;
-  uint64 gas_used = 11;
+  uint64 gas_used = 11 [(firehose.quantity) = "gas"];
   google.protobuf.Timestamp timestamp = 12;
 
   // ExtraData is free-form bytes included in the block by the "miner". While on Yellow paper of
@@ -561,7 +564,7 @@ message TransactionTrace {
   TransactionReceipt receipt = 31;
 
   // Only available in DetailLevel: EXTENDED
-  repeated Call calls = 32;
+  repeated Call calls = 32 [(firehose.element) = "call"];
 
   // BlobGas is the amount of gas the transaction is going to pay for the blobs, this is a computed value
   // equivalent to `self.blob_gas_fee_cap * len(self.blob_hashes)` and provided in the model for convenience.
@@ -945,7 +948,7 @@ message TransactionReceipt {
   bytes state_root = 1;
   uint64 cumulative_gas_used = 2;
   bytes logs_bloom = 3;
-  repeated Log logs = 4;
+  repeated Log logs = 4 [(firehose.element) = "log"];
 
   // BlobGasUsed is the amount of blob gas that has been used within this transaction. At time
   // of writing, this is equal to `self.blob_gas_fee_cap * len(self.blob_hashes)`.
